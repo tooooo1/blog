@@ -21,22 +21,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  // 목록 페이지는 가장 최근 글 날짜를 쓴다 — 빌드할 때마다 바뀌는 날짜는 검색엔진이 신뢰하지 않는다
+  const latestPost = posts.map((p) => p.updatedAt || p.publishedAt || "").sort().at(-1);
+  const latestScribble = scribbles[0]?.date;
+  const latestAny = [latestPost, latestScribble].filter(Boolean).sort().at(-1);
+
   return [
     {
       url: SITE_CONFIG.url,
-      lastModified: new Date(),
+      lastModified: latestAny,
       changeFrequency: 'daily',
       priority: 1,
     },
     {
       url: `${SITE_CONFIG.url}/blog`,
-      lastModified: new Date(),
+      lastModified: latestPost,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${SITE_CONFIG.url}/scribble`,
-      lastModified: new Date(),
+      lastModified: latestScribble,
       changeFrequency: 'weekly',
       priority: 0.7,
     },

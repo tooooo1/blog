@@ -4,6 +4,7 @@ import { PostCard } from "@/components/PostCard";
 import { PageHeader } from "@/components/PageHeader";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pageMeta } from "@/utils/seo";
 
 interface CategoryPageProps {
   params: Promise<{
@@ -21,10 +22,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageProps) {
   const { category } = await params;
   const label = getCategoryLabel(category);
-  return {
+  return pageMeta({
+    path: `/blog/category/${category}`,
     title: label.name,
     description: label.description,
-  };
+    image: `/api/og?title=${encodeURIComponent(label.name)}&category=${category}`,
+  });
 }
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
@@ -58,9 +61,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
       <section>
         {posts.length > 0 ? (
-          <div className="divide-y divide-[color:var(--border)]">
+          <div>
             {posts.map((post) => (
-              <PostCard key={post.slug} post={post} />
+              <PostCard key={post.slug} post={post} showDescription />
             ))}
           </div>
         ) : (

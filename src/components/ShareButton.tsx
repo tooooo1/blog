@@ -32,7 +32,9 @@ export function ShareButton({ title, url }: ShareButtonProps) {
     <button
       type="button"
       onClick={handleShare}
-      className="ml-auto inline-flex items-center gap-1 text-[color:var(--muted)] hover:text-[color:var(--fg)] transition-colors"
+      aria-label={copied ? "링크가 복사됨" : "공유"}
+      title={copied ? "링크가 복사됨" : "공유"}
+      className="ml-auto -mr-2 inline-flex items-center justify-center gap-1 min-w-9 h-9 px-2 rounded-full text-[color:var(--muted)] hover:text-[color:var(--fg)] hover:bg-[color:var(--hover-bg)] transition-colors"
     >
       <svg
         width={16}
@@ -51,7 +53,7 @@ export function ShareButton({ title, url }: ShareButtonProps) {
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
       </svg>
-      <span>{copied ? "복사됨" : "공유"}</span>
+      {copied && <span className="text-xs">복사됨</span>}
     </button>
   );
 }

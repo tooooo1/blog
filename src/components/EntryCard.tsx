@@ -1,39 +1,45 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 interface EntryCardProps {
   href: string;
-  title: ReactNode;
+  title: string;
+  date?: string;
+  dateLabel?: string;
   description?: string;
-  meta?: ReactNode;
 }
 
-export function EntryCard({ href, title, description, meta }: EntryCardProps) {
+// 설명은 넘겨줄 때만 그린다 — 홈은 제목+날짜, 목록 페이지는 설명까지.
+export function EntryCard({
+  href,
+  title,
+  date,
+  dateLabel,
+  description,
+}: EntryCardProps) {
   return (
     <Link
       href={href}
       transitionTypes={["nav-forward"]}
-      className="group block -mx-3 px-3 py-5 rounded-lg transition-colors duration-200 hover:bg-[color:var(--hover-bg)]"
+      className="group block -mx-3 px-3 py-3 rounded-lg transition-colors duration-200 hover:bg-[color:var(--hover-bg)]"
     >
       <article>
-        <h2 className="text-lg font-medium mb-1.5">
-          {title}
-          <span
-            aria-hidden="true"
-            className="inline-block ml-1.5 text-[color:var(--muted)] opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
-          >
-            →
-          </span>
-        </h2>
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <h2 className="text-base font-medium leading-normal text-[color:var(--fg)]">
+            {title}
+          </h2>
+          {date && (
+            <time
+              dateTime={date}
+              className="mt-0.5 sm:mt-0 shrink-0 text-xs tabular-nums text-[color:var(--muted)]"
+            >
+              {dateLabel ?? date}
+            </time>
+          )}
+        </div>
         {description && (
-          <p className="text-[color:var(--muted)] text-sm mb-3">
+          <p className="mt-1 text-sm leading-relaxed text-[color:var(--muted)] line-clamp-2 sm:line-clamp-1">
             {description}
           </p>
-        )}
-        {meta && (
-          <div className="flex items-center gap-3 text-xs text-[color:var(--muted)]">
-            {meta}
-          </div>
         )}
       </article>
     </Link>

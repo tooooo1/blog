@@ -7,6 +7,9 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { prettyCodeOptions } from "@/constants/mdx";
+import { OG_BASE, RSS_ALTERNATE } from "@/utils/seo";
+import { BlogPostStructuredData } from "@/components/StructuredData";
+import { SITE_CONFIG } from "@/constants/site";
 
 interface ScribblePageProps {
   params: Promise<{ date: string }>;
@@ -24,13 +27,32 @@ export const generateMetadata = async ({ params }: ScribblePageProps) => {
   const scribbles = getScribbles();
 
   const scribble = scribbles.find((scribble) => scribble.date === date);
-  const ogImage = scribble?.image || "/opengraph-image.jpg";
+  if (!scribble) return {};
+
+  const url = `/scribble/${scribble.date}`;
+  // 사진이 있는 낙서는 사진을, 없으면 글과 같은 제목 중심 공유 이미지를 쓴다
+  const ogImage =
+    scribble.image ||
+    `/api/og?title=${encodeURIComponent(scribble.title)}&date=${scribble.date}`;
+  const description = scribble.description || "기록";
 
   return {
-    title: scribble?.title || date,
-    description: scribble?.description || "기록",
+    title: scribble.title,
+    description,
+    alternates: { canonical: url, types: RSS_ALTERNATE },
     openGraph: {
-      publishedTime: scribble?.date,
+      ...OG_BASE,
+      title: scribble.title,
+      description,
+      type: "article",
+      url,
+      publishedTime: scribble.date,
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: scribble.title,
+      description,
       images: [ogImage],
     },
   };
@@ -46,11 +68,24 @@ export default async function ScribblePage({ params }: ScribblePageProps) {
     return notFound();
   }
 
+  const image = scribble.image
+    ? new URL(scribble.image, SITE_CONFIG.url).toString()
+    : `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(scribble.title)}&date=${scribble.date}`;
+
   return (
     <>
+      <BlogPostStructuredData
+        title={scribble.title}
+        description={scribble.description || scribble.title}
+        publishedAt={scribble.date}
+        slug={scribble.date}
+        tags={[]}
+        image={image}
+        section="scribble"
+      />
       <article className="w-full max-w-2xl px-4">
-        <header className="mb-12 pt-4">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-[color:var(--fg)] leading-tight">
+        <header className="mb-8 pt-2">
+          <h1 className="text-[26px] sm:text-[32px] font-bold tracking-tight mb-4 text-[color:var(--fg)] leading-[1.35]">
             {scribble.title}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--muted)]">

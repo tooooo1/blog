@@ -2,7 +2,6 @@ import {
   getAllPosts,
   getPostBySlug,
   formatDate,
-  calculateReadingTime,
 } from "@/utils/getPosts";
 import { MDXRemote } from "next-mdx-remote-client/rsc";
 import Link from "next/link";
@@ -34,6 +33,7 @@ import {
 import mdxComponents from "@/components/ui/mdx-components";
 import { getMaterials } from "@/materials";
 import { BlogPostStructuredData } from "@/components/StructuredData";
+import { RSS_ALTERNATE } from "@/utils/seo";
 import { Toc } from "@/components/Toc";
 import { ShareButton } from "@/components/ShareButton";
 import { SITE_CONFIG } from "@/constants/site";
@@ -91,6 +91,7 @@ export async function generateMetadata({ params }: PostPageProps) {
     authors: [{ name: SITE_CONFIG.author.name }],
     alternates: {
       canonical: `${SITE_CONFIG.url}/blog/${post.slug}`,
+      types: RSS_ALTERNATE,
     },
     openGraph: {
       title: post.title,
@@ -117,7 +118,6 @@ export async function generateMetadata({ params }: PostPageProps) {
       title: post.title,
       description: post.description,
       images: [ogImage],
-      creator: `@${SITE_CONFIG.author.name}`,
     },
   };
 }
@@ -130,7 +130,6 @@ export default async function PostPage({ params }: PostPageProps) {
     notFound();
   }
 
-  const readingTime = calculateReadingTime(post.content);
   const nextPost = getNextPost(post, getAllPosts());
   const postUrl = `${SITE_CONFIG.url}/blog/${post.slug}`;
   // 글 전용 시각자료: src/materials/<slug>/index.ts가 있으면 그 글에서만 쓸 수 있게 주입한다
@@ -145,37 +144,27 @@ export default async function PostPage({ params }: PostPageProps) {
         updatedAt={post.updatedAt}
         slug={post.slug}
         tags={post.tags}
+        image={`${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(post.title)}&category=${post.category}&date=${post.publishedAt ?? ""}`}
       />
       <div className="relative w-full max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <aside className="hidden xl:block absolute left-full top-0 bottom-0 ml-10 w-56">
           <Toc />
         </aside>
         <article>
-          <header className="mb-12 pt-4">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-[color:var(--fg)] leading-tight">
+          <header className="mb-8 pt-2">
+            <h1 className="text-[26px] sm:text-[32px] font-bold tracking-tight mb-3 text-[color:var(--fg)] leading-[1.35]">
               {post.title}
             </h1>
 
-            {/* 메타는 한 행에 고정한다 — 태그를 같은 행에 두면 태그 수만큼 줄바꿈이
-                생기고 ShareButton의 ml-auto가 둘째 줄 오른쪽으로 밀려난다 */}
-            <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--muted)]">
+            {/* 태그는 구조화 데이터·OG에만 쓰고 화면에는 그리지 않는다 */}
+            <div className="flex items-center gap-2 text-sm text-[color:var(--muted)]">
               {post.publishedAt && (
                 <time dateTime={post.publishedAt}>
                   {formatDate(post.publishedAt)}
                 </time>
               )}
-              <span>·</span>
-              <span>{readingTime}분</span>
               <ShareButton title={post.title} url={postUrl} />
             </div>
-
-            {post.tags.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-[color:var(--muted)]">
-                {post.tags.map((tag) => (
-                  <span key={tag}>#{tag}</span>
-                ))}
-              </div>
-            )}
           </header>
 
           <div className="pb-20">

@@ -31,7 +31,7 @@ export const Li = (
 ) => {
   return (
     <li
-      className="leading-[1.85] text-[color:var(--fg)]"
+      className="leading-[1.85] text-[color:var(--fg)] text-[17px]"
       {...props}
     />
   );

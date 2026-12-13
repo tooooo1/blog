@@ -29,7 +29,6 @@ export function getAllPosts(): Post[] {
     };
   });
 
-  // 최신순 정렬
   return posts.sort((a, b) => {
     if (!a.publishedAt) return 1;
     if (!b.publishedAt) return -1;
@@ -59,6 +58,12 @@ export function formatDate(dateString: string): string {
     month: "long",
     day: "numeric",
   });
+}
+
+// 목록용 짧은 날짜(2026.10.08). 숫자 폭이 같아야 오른쪽 정렬된 날짜 열이 흔들리지 않는다
+export function formatDotDate(dateString: string): string {
+  const [y, m, d] = dateString.slice(0, 10).split("-");
+  return `${y}.${m}.${d}`;
 }
 
 export function calculateReadingTime(content: string): number {

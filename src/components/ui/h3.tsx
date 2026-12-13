@@ -8,7 +8,7 @@ export function H3({
   return (
     <h3
       id={id}
-      className={`text-2xl font-bold mb-4 mt-12 text-[color:var(--fg)] leading-tight scroll-mt-20${id ? " group relative" : ""}`}
+      className={`text-[19px] font-semibold mb-3 mt-10 text-[color:var(--fg)] leading-normal scroll-mt-20${id ? " group relative" : ""}`}
       {...props}
     >
       {id && (

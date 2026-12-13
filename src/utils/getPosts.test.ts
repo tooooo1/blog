@@ -138,3 +138,14 @@ describe("getCategories", () => {
     }
   });
 });
+
+describe("formatDotDate", () => {
+  it("YYYY-MM-DD를 YYYY.MM.DD로 바꾼다", async () => {
+    const { formatDotDate } = await import("./getPosts");
+    expect(formatDotDate("2026-10-08")).toBe("2026.10.08");
+  });
+  it("시간이 붙은 ISO 문자열도 날짜만 쓴다", async () => {
+    const { formatDotDate } = await import("./getPosts");
+    expect(formatDotDate("2026-08-05T09:00:00Z")).toBe("2026.08.05");
+  });
+});

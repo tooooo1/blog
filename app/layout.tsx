@@ -23,18 +23,24 @@ export const metadata: Metadata = {
     siteName: SITE_CONFIG.name,
     type: "website",
     locale: "ko_KR",
-    url: SITE_CONFIG.url,
+    // url은 페이지마다 지정한다 — 여기 두면 og:url이 없는 하위 페이지가 전부 홈 주소로 공유된다
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_CONFIG.name,
     description: SITE_CONFIG.description,
   },
+  // canonical도 페이지마다 지정한다 — 루트에 두면 하위 페이지로 상속돼 목록·낙서가 전부 홈의 중복으로 취급된다
   alternates: {
-    canonical: SITE_CONFIG.url,
     types: {
       "application/rss+xml": "/feed.xml",
     },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION
+      ? { "naver-site-verification": process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION }
+      : undefined,
   },
   robots: {
     index: true,

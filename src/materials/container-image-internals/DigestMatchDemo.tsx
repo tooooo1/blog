@@ -110,7 +110,7 @@ export function DigestMatchDemo({ caption }: Props) {
       } else {
         chip(ctx, cy, "빌드가 만든 것 = 레지스트리에 올라간 것", shortDigest(MANIFEST_DIGEST.push), 1);
         if (ring > 0 && ring < 1) {
-          // 확인 링 — 일치의 쾌감. 퍼지면서 옅어진다
+          // 확인 링. 퍼지면서 옅어진다
           ctx.globalAlpha = 1 - ring;
           ctx.strokeStyle = tokens["--m-ok-text"];
           ctx.lineWidth = 2;

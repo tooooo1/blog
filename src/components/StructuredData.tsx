@@ -7,6 +7,9 @@ interface BlogPostStructuredDataProps {
   updatedAt?: string;
   slug: string;
   tags: string[];
+  image: string;
+  /** 글은 blog, 낙서는 scribble */
+  section?: "blog" | "scribble";
 }
 
 const PERSON_ID = `${SITE_CONFIG.url}/#person`;
@@ -19,8 +22,8 @@ const personNode = {
   alternateName: "Chung-il Jung",
   url: SITE_CONFIG.url,
   jobTitle: "프론트엔드 개발자",
-  worksFor: { "@type": "Organization", name: "웰로" },
-  knowsAbout: [...SITE_CONFIG.keywords],
+  worksFor: { "@type": "Organization", name: "웰로", url: "https://www.welfarehello.com" },
+  knowsAbout: ["JavaScript", "TypeScript", "React", "React Native", "Next.js"],
   sameAs: [SITE_CONFIG.author.github, SITE_CONFIG.author.linkedin],
 };
 
@@ -84,7 +87,10 @@ export function BlogPostStructuredData({
   updatedAt,
   slug,
   tags,
+  image,
+  section = "blog",
 }: BlogPostStructuredDataProps) {
+  const url = `${SITE_CONFIG.url}/${section}/${slug}`;
   return (
     <JsonLd
       data={{
@@ -94,17 +100,19 @@ export function BlogPostStructuredData({
             "@type": "BlogPosting",
             headline: title,
             description,
-            url: `${SITE_CONFIG.url}/blog/${slug}`,
+            url,
+            image,
             datePublished: publishedAt,
             dateModified: updatedAt || publishedAt,
             inLanguage: "ko-KR",
-            author: { "@id": PERSON_ID },
+            // 리치 결과 검사기가 참조만으로는 이름을 못 읽는 경우가 있어 name·url을 함께 둔다
+            author: { "@type": "Person", "@id": PERSON_ID, name: SITE_CONFIG.author.name, url: SITE_CONFIG.url },
             publisher: { "@id": PERSON_ID },
-            keywords: tags.join(", "),
+            ...(tags.length ? { keywords: tags.join(", ") } : {}),
             isPartOf: { "@id": WEBSITE_ID },
             mainEntityOfPage: {
               "@type": "WebPage",
-              "@id": `${SITE_CONFIG.url}/blog/${slug}`,
+              "@id": url,
             },
           },
           personNode,

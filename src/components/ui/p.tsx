@@ -23,7 +23,7 @@ export const P = ({
 
   return (
     <p
-      className="leading-[1.85] mb-6 text-[color:var(--fg)] text-base"
+      className="leading-[1.85] mb-6 text-[color:var(--fg)] text-[17px]"
       {...props}
     >
       {children}

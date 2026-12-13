@@ -8,7 +8,7 @@ export function H2({
   return (
     <h2
       id={id}
-      className={`text-3xl font-bold mb-6 mt-20 text-[color:var(--fg)] leading-tight scroll-mt-20${id ? " group relative" : ""}`}
+      className={`text-2xl font-semibold mb-5 mt-16 text-[color:var(--fg)] leading-[1.4] tracking-tight scroll-mt-20${id ? " group relative" : ""}`}
       {...props}
     >
       {id && (
